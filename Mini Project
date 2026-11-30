@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaReads 2026 | Multi-Color Online Book Store</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk for bold headings & Inter for clean readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for crisp icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              indigo: '#1E1B4B',     /* Deep Royal Indigo (High contrast dark) */
+              cream: '#FFFDF7',      /* Warm Crisp Off-White */
+              coral: '#FF4D4D',      /* Vibrant Coral */
+              teal: '#0D9488',       /* Rich Electric Teal */
+              marigold: '#F59E0B',   /* Warm Marigold */
+              violet: '#7C3AED',     /* Electric Violet */
+              emerald: '#059669',    /* Deep Emerald */
+              pink: '#DB2777',       /* Vivid Magenta Pink */
+            }
+          },
+          boxShadow: {
+            'neo': '4px 4px 0px 0px #1E1B4B',
+            'neo-sm': '2px 2px 0px 0px #1E1B4B',
+            'neo-lg': '8px 8px 0px 0px #1E1B4B',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & subtle utility transitions */
+    body {
+      background-color: #FFFDF7;
+      color: #1E1B4B;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Hide horizontal scrollbar on category pill strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Book spine 3D subtle effect */
+    .book-cover-card {
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .book-cover-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 7px 7px 0px 0px #1E1B4B;
+    }
+
+    .book-spine::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 12px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.42) 0%, rgba(0,0,0,0.35) 55%, rgba(255,255,255,0.18) 100%);
+      border-top-left-radius: 0.75rem;
+      border-bottom-left-radius: 0.75rem;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Realistic book cover photo zoom on card hover */
+    .book-cover-img {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .book-cover-card:hover .book-cover-img {
+      transform: scale(1.07);
+    }
+
+    /* Modal backdrop fade */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.95) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Toast animation */
+    @keyframes slideUpToast {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-toast {
+      animation: slideUpToast 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-300 selection:text-indigo-950">
+
+  <!-- ==================== TOP ANNOUNCEMENT BANNER ==================== -->
+  <div class="bg-indigo-950 text-amber-300 text-xs sm:text-sm font-semibold py-2 px-4 text-center border-b-2 border-indigo-950">
+    <span class="inline-flex items-center gap-2 flex-wrap justify-center">
+      <span class="bg-rose-500 text-white px-2 py-0.5 rounded-full text-[11px] uppercase tracking-wider font-bold">2026 Mega Book Fest</span>
+      <span>Every Single Book Under <strong>₹499</strong> + Flat Discounts Up to <strong>30% OFF</strong>! Free Express Delivery Across India.</span>
+    </span>
+  </div>
+
+  <!-- ==================== STICKY MULTI-COLOR NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-md border-b-2 border-indigo-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Row: Brand, Search, Quick 2026 Links, Cart Button -->
+      <div class="flex items-center justify-between gap-3 py-3.5">
+        <!-- Brand Logo -->
+        <a href="#top" onclick="resetFilters()" class="flex items-center gap-2.5 group shrink-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-teal-500 border-2 border-indigo-950 shadow-neo-sm flex items-center justify-center text-indigo-950 font-display font-bold text-xl group-hover:rotate-3 transition-transform">
+            <i class="fa-solid fa-book-open text-white drop-shadow"></i>
+          </div>
+          <div>
+            <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-indigo-950 block leading-none">
+              Chroma<span class="text-rose-600">Reads</span>
+            </span>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-teal-800 bg-teal-100 px-1.5 py-0.5 rounded mt-0.5 inline-block">
+              2026 Edition
+            </span>
+          </div>
+        </a>
+
+        <!-- Search Bar (Desktop & Tablet) -->
+        <div class="hidden md:flex flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <input
+              type="text"
+              id="searchInput"
+              oninput="handleSearch(this.value)"
+              placeholder="Search 2026 books, authors, or age groups..."
+              class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border-2 border-indigo-950 text-indigo-950 placeholder-indigo-950/50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-neo-sm"
+            />
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-950/60 text-sm"></i>
+            <button
+              id="clearSearchBtn"
+              onclick="clearSearch()"
+              class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-indigo-950/60 hover:text-rose-600 text-xs font-bold"
+              title="Clear search"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2026 Highlights & Cart Action -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Top Sells 2026 Quick Nav Pill -->
+          <button
+            onclick="setSpecialFilter('top-sell')"
+            id="navTopSellBtn"
+            class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-indigo-950 bg-amber-300 text-indigo-950 hover:bg-amber-400 shadow-neo-sm transition-all"
+          >
+            <i class="fa-solid fa-fire text-rose-600"></i>
+            <span>Top Sells 2026</span>
+          </button>
+
+          <!-- Top Reading 2026 Quick Nav Pill -->
+          <button
+            onclick="setSpecialFilter('top-reading')"
+            id="navTopReadingBtn"
+            class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-indigo-950 bg-teal-300 text-indigo-950 hover:bg-teal-400 shadow-neo-sm transition-all"
+          >
+            <i class="fa-solid fa-star text-indigo-950"></i>
+            <span>Top Reading 2026</span>
+          </button>
+
+          <!-- Cart / Checkout Inbox Trigger Button -->
+          <button
+            onclick="openCheckoutModal()"
+            class="relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-indigo-950 text-white hover:bg-violet-900 border-2 border-indigo-950 shadow-neo-sm font-bold text-xs sm:text-sm transition-all active:translate-y-0.5"
+            aria-label="Open Cart and Checkout Box"
+          >
+            <i class="fa-solid fa-bag-shopping text-amber-300 text-base"></i>
+            <span class="hidden sm:inline">My Cart</span>
+            <span
+              id="navCartCount"
+              class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-500 text-white text-xs font-extrabold border border-white"
+            >
+              0
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Bar -->
+      <div class="md:hidden pb-3">
+        <div class="relative w-full">
+          <input
+            type="text"
+            id="mobileSearchInput"
+            oninput="handleSearch(this.value)"
+            placeholder="Search books by title or author..."
+            class="w-full pl-9 pr-4 py-2 rounded-xl bg-white border-2 border-indigo-950 text-indigo-950 placeholder-indigo-950/50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
+          />
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-indigo-950/60 text-xs"></i>
+        </div>
+      </div>
+
+      <!-- Bottom Nav Bar: Multi-Colored Category & Age-Group Pills -->
+      <nav aria-label="Book Categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5 border-t border-indigo-950/15">
+        <button
+          onclick="setCategoryFilter('all')"
+          data-cat="all"
+          class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-indigo-950 bg-indigo-950 text-white transition-all"
+        >
+          <i class="fa-solid fa-layer-group mr-1"></i> All Books
+        </button>
+
+        <button
+          onclick="setCategoryFilter('kids')"
+          data-cat="kids"
+          class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-indigo-950 bg-amber-200 text-indigo-950 hover:bg-amber-300 transition-all"
+        >
+          🧸 Kids (Ages 4–12)
+        </button>
+
+        <button
+          onclick="setCategoryFilter('teens')"
+          data-cat="teens"
+          class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-indigo-950 bg-pink-200 text-indigo-950 hover:bg-pink-300 transition-all"
+        >
+          ⚡ Young Adult (13–18)
+        </button>
+
+        <button
+          onclick="setCategoryFilter('adults')"
+          data-cat="adults"
+          class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-indigo-950 bg-teal-200 text-indigo-950 hover:bg-teal-300 transition-all"
+        >
+          🚀 Adults & Fiction
+        </button>
+
+        <button
+          onclick="setCategoryFilter('nonfiction')"
+          data-cat="nonfiction"
+          class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-indigo-950 bg-violet-200 text-indigo-950 hover:bg-violet-300 transition-all"
+        >
+          💡 Non-Fiction & Growth
+        </button>
+
+        <button
+          onclick="setCategoryFilter('seniors')"
+          data-cat="seniors"
+          class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-indigo-950 bg-emerald-200 text-indigo-950 hover:bg-emerald-300 transition-all"
+        >
+          🌿 Seniors & Classics
+        </button>
+
+        <!-- Mobile/Tablet visible 2026 Quick Pills -->
+        <button
+          onclick="setSpecialFilter('top-sell')"
+          data-cat="top-sell"
+          class="cat-pill lg:hidden shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-indigo-950 bg-rose-200 text-indigo-950 hover:bg-rose-300 transition-all"
+        >
+          🔥 Top Sells 2026
+        </button>
+
+        <button
+          onclick="setSpecialFilter('top-reading')"
+          data-cat="top-reading"
+          class="cat-pill lg:hidden shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-indigo-950 bg-sky-200 text-indigo-950 hover:bg-sky-300 transition-all"
+        >
+          ⭐ Top Reading 2026
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER SECTION ==================== -->
+  <section id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+    <div class="relative overflow-hidden rounded-3xl border-2 border-indigo-950 bg-gradient-to-br from-indigo-950 via-violet-950 to-teal-950 text-white shadow-neo-lg p-6 sm:p-10 lg:p-12">
+      <!-- Decorative Multi-Color Geometric Accents -->
+      <div class="hidden sm:block absolute -top-12 -right-12 w-56 h-56 rounded-full bg-amber-400/20 blur-2xl pointer-events-none"></div>
+      <div class="hidden sm:block absolute -bottom-16 left-1/3 w-64 h-64 rounded-full bg-rose-500/20 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Hero Text -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-amber-400 text-indigo-950 font-extrabold text-xs uppercase tracking-wider border border-indigo-950">
+              <i class="fa-solid fa-bolt mr-1"></i> 2026 Curated Collection
+            </span>
+            <span class="px-3 py-1 rounded-full bg-rose-500 text-white font-extrabold text-xs uppercase tracking-wider">
+              Up to 30% OFF
+            </span>
+            <span class="px-3 py-1 rounded-full bg-teal-400 text-indigo-950 font-extrabold text-xs uppercase tracking-wider">
+              All Books Under ₹499
+            </span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-white">
+            Books for Every <span class="text-amber-300 underline decoration-rose-500 decoration-4 underline-offset-4">Generation</span> & Every Dream.
+          </h1>
+
+          <p class="text-indigo-100 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Explore the highest-rated <strong class="text-amber-300">Top Sells</strong> and <strong class="text-teal-300">Top Reading Books of 2026</strong>. From illustrated adventures for kids to mind-expanding thrillers for adults and timeless wisdom for seniors—every single title is priced under <strong>₹499</strong>.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href="#catalogSection"
+              onclick="setSpecialFilter('top-sell')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold text-sm sm:text-base border-2 border-indigo-950 shadow-neo transition-transform active:translate-y-0.5"
+            >
+              <i class="fa-solid fa-fire text-rose-600"></i>
+              <span>Explore Top Sells 2026</span>
+            </a>
+            <a
+              href="#catalogSection"
+              onclick="setSpecialFilter('top-reading')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-indigo-950 font-extrabold text-sm sm:text-base border-2 border-indigo-950 shadow-neo transition-transform active:translate-y-0.5"
+            >
+              <i class="fa-solid fa-book-open-reader"></i>
+              <span>Top Reading 2026</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Hero Showcase Cards (Age Groups & Pricing Highlight) -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3.5 sm:gap-4">
+          <div onclick="setCategoryFilter('kids')" class="cursor-pointer rounded-2xl bg-amber-300 text-indigo-950 p-4 border-2 border-indigo-950 shadow-neo hover:-translate-y-1 transition-transform">
+            <div class="w-9 h-9 rounded-lg bg-indigo-950 text-amber-300 flex items-center justify-center font-bold mb-2">
+              <i class="fa-solid fa-rocket"></i>
+            </div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">Ages 4–12</p>
+            <h3 class="font-display font-bold text-lg leading-tight">Kids Wonder</h3>
+            <p class="text-xs font-bold mt-1 text-rose-700">Starts at ₹179 (30% OFF)</p>
+          </div>
+
+          <div onclick="setCategoryFilter('teens')" class="cursor-pointer rounded-2xl bg-pink-300 text-indigo-950 p-4 border-2 border-indigo-950 shadow-neo hover:-translate-y-1 transition-transform">
+            <div class="w-9 h-9 rounded-lg bg-indigo-950 text-pink-300 flex items-center justify-center font-bold mb-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">Ages 13–18</p>
+            <h3 class="font-display font-bold text-lg leading-tight">YA & Fantasy</h3>
+            <p class="text-xs font-bold mt-1 text-indigo-950">Starts at ₹249 (25% OFF)</p>
+          </div>
+
+          <div onclick="setCategoryFilter('adults')" class="cursor-pointer rounded-2xl bg-teal-300 text-indigo-950 p-4 border-2 border-indigo-950 shadow-neo hover:-translate-y-1 transition-transform">
+            <div class="w-9 h-9 rounded-lg bg-indigo-950 text-teal-300 flex items-center justify-center font-bold mb-2">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">Ages 19–55</p>
+            <h3 class="font-display font-bold text-lg leading-tight">2026 Bestsellers</h3>
+            <p class="text-xs font-bold mt-1 text-indigo-950">All Under ₹499</p>
+          </div>
+
+          <div onclick="setCategoryFilter('seniors')" class="cursor-pointer rounded-2xl bg-emerald-300 text-indigo-950 p-4 border-2 border-indigo-950 shadow-neo hover:-translate-y-1 transition-transform">
+            <div class="w-9 h-9 rounded-lg bg-indigo-950 text-emerald-300 flex items-center justify-center font-bold mb-2">
+              <i class="fa-solid fa-mug-hot"></i>
+            </div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">Ages 55+</p>
+            <h3 class="font-display font-bold text-lg leading-tight">Seniors & Classics</h3>
+            <p class="text-xs font-bold mt-1 text-indigo-950">Large Print • 28% OFF</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2026 SPOTLIGHT STRIP: TOP SELLS & TOP READING ==================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Top Sells 2026 Banner Card -->
+      <div class="rounded-2xl border-2 border-indigo-950 bg-rose-100 p-5 sm:p-6 shadow-neo flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold uppercase tracking-wider">
+            <i class="fa-solid fa-trophy"></i> #1 Chart Toppers
+          </span>
+          <h2 class="font-display text-2xl font-bold text-indigo-950">Top Sells of 2026</h2>
+          <p class="text-sm text-indigo-900 font-medium">
+            The fastest-selling page-turners across India this year—all discounted up to 30% OFF.
+          </p>
+        </div>
+        <button
+          onclick="setSpecialFilter('top-sell')"
+          class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-950 text-amber-300 hover:bg-indigo-900 font-bold text-xs sm:text-sm border-2 border-indigo-950 transition-all"
+        >
+          View Top Sells <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+
+      <!-- Top Reading 2026 Banner Card -->
+      <div class="rounded-2xl border-2 border-indigo-950 bg-sky-100 p-5 sm:p-6 shadow-neo flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-xs font-extrabold uppercase tracking-wider">
+            <i class="fa-solid fa-book-bookmark"></i> Readers' Choice
+          </span>
+          <h2 class="font-display text-2xl font-bold text-indigo-950">Top Reading Books of 2026</h2>
+          <p class="text-sm text-indigo-900 font-medium">
+            Highest completion rates & 4.9★ community favorites for every age group under ₹499.
+          </p>
+        </div>
+        <button
+          onclick="setSpecialFilter('top-reading')"
+          class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-950 text-teal-300 hover:bg-indigo-900 font-bold text-xs sm:text-sm border-2 border-indigo-950 transition-all"
+        >
+          View Top Reading <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN BOOK CATALOG SECTION ==================== -->
+  <main id="catalogSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Filter Status & Sort Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-indigo-950/15 mb-8">
+      <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+          <h2 id="catalogHeading" class="font-display text-2xl sm:text-3xl font-bold text-indigo-950">
+            All 2026 Books Collection
+          </h2>
+          <span id="bookCountBadge" class="px-3 py-1 rounded-full bg-amber-300 text-indigo-950 text-xs font-extrabold border-2 border-indigo-950">
+            56 Books
+          </span>
+        </div>
+        <p id="catalogSubheading" class="text-sm text-indigo-950/75 mt-1 font-medium">
+          Showing curated books across all age groups • Guaranteed under ₹499 with up to 30% discount.
+        </p>
+      </div>
+
+      <!-- Sort & Reset Controls -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <label for="sortSelect" class="text-xs font-extrabold uppercase tracking-wider text-indigo-950">Sort:</label>
+        <select
+          id="sortSelect"
+          onchange="handleSort(this.value)"
+          class="px-3 py-2 rounded-xl bg-white border-2 border-indigo-950 text-indigo-950 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-neo-sm"
+        >
+          <option value="featured">2026 Featured</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low (Under ₹499)</option>
+          <option value="discount">Highest Discount (Up to 30%)</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+
+        <button
+          id="resetFilterBtn"
+          onclick="resetFilters()"
+          class="hidden px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs sm:text-sm font-bold border-2 border-indigo-950 hover:bg-rose-600 shadow-neo-sm transition-all"
+        >
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Books Responsive Grid -->
+    <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Dynamically populated via JavaScript -->
+    </div>
+
+    <!-- Empty State if Search/Filter returns 0 results -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 rounded-3xl border-2 border-dashed border-indigo-950/30 bg-white my-6">
+      <div class="w-16 h-16 rounded-2xl bg-amber-200 border-2 border-indigo-950 flex items-center justify-center mx-auto mb-4 text-2xl text-indigo-950">
+        <i class="fa-solid fa-book-open"></i>
+      </div>
+      <h3 class="font-display text-2xl font-bold text-indigo-950">No matching books found</h3>
+      <p class="text-sm text-indigo-950/70 max-w-md mx-auto mt-1 mb-5">
+        Try searching for another title, author, or reset your age-group and 2026 bestseller filters.
+      </p>
+      <button
+        onclick="resetFilters()"
+        class="px-5 py-2.5 rounded-xl bg-indigo-950 text-amber-300 font-bold text-sm border-2 border-indigo-950 shadow-neo-sm hover:bg-indigo-900"
+      >
+        Show All 2026 Books
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== MULTI-COLOR FOOTER ==================== -->
+  <footer class="bg-indigo-950 text-white border-t-4 border-amber-400 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-indigo-800">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-amber-400 text-indigo-950 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-book-open"></i>
+            </div>
+            <span class="font-display font-bold text-xl">Chroma<span class="text-rose-400">Reads</span> 2026</span>
+          </div>
+          <p class="text-indigo-200 text-sm leading-relaxed">
+            India's vibrant multi-generational online bookstore. Curating top-selling and top-reading titles of 2026 for kids, teens, adults, and seniors—always under ₹499.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-amber-300 uppercase tracking-wider text-xs mb-3">Shop By Age Group</h4>
+          <ul class="space-y-2 text-sm text-indigo-200">
+            <li><button onclick="setCategoryFilter('kids')" class="hover:text-amber-300 transition-colors">Kids Illustrated & Wonder (4–12 yrs)</button></li>
+            <li><button onclick="setCategoryFilter('teens')" class="hover:text-pink-300 transition-colors">Young Adult & Sci-Fi (13–18 yrs)</button></li>
+            <li><button onclick="setCategoryFilter('adults')" class="hover:text-teal-300 transition-colors">Adults Fiction & Thrillers (19+ yrs)</button></li>
+            <li><button onclick="setCategoryFilter('seniors')" class="hover:text-emerald-300 transition-colors">Seniors Large-Print & Classics (55+ yrs)</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-teal-300 uppercase tracking-wider text-xs mb-3">2026 Reader Promise</h4>
+          <div class="space-y-2 text-sm text-indigo-200">
+            <p><i class="fa-solid fa-tag text-amber-400 mr-2"></i> 100% Books Priced Under ₹499</p>
+            <p><i class="fa-solid fa-percent text-rose-400 mr-2"></i> Instant Discounts Up to 30% OFF</p>
+            <p><i class="fa-solid fa-truck-fast text-teal-400 mr-2"></i> Free Express Shipping on Multi-Book Orders</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-indigo-300 gap-2">
+        <p>© 2026 ChromaReads Book Store. Crafted for Readers of Every Age.</p>
+        <p>All prices inclusive of GST • Safe & Instant Checkout</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SEPARATE CHECKOUT MODAL ("INBOX" POPUP WINDOW) ==================== -->
+  <div
+    id="checkoutModalBackdrop"
+    class="fixed inset-0 z-50 hidden bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkoutModalTitle"
+  >
+    <div class="animate-modal relative w-full max-w-4xl bg-[#FFFDF7] rounded-3xl border-4 border-indigo-950 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <!-- Modal Top Header Bar -->
+      <div class="bg-gradient-to-r from-indigo-950 via-violet-900 to-indigo-950 text-white px-5 sm:px-7 py-4 flex items-center justify-between border-b-2 border-indigo-950 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400 text-indigo-950 flex items-center justify-center font-extrabold text-lg border-2 border-white">
+            <i class="fa-solid fa-bag-shopping"></i>
+          </div>
+          <div>
+            <h2 id="checkoutModalTitle" class="font-display text-lg sm:text-xl font-bold leading-tight">
+              ChromaReads Checkout Box
+            </h2>
+            <p class="text-xs text-amber-300 font-semibold">
+              Multi-Book Cart & Express Order Summary • Up to 30% Savings Applied
+            </p>
+          </div>
+        </div>
+
+        <button
+          onclick="closeCheckoutModal()"
+          class="w-9 h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold flex items-center justify-center border-2 border-white transition-transform active:scale-95"
+          aria-label="Close Checkout Box"
+        >
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content Area -->
+      <div id="checkoutModalBody" class="overflow-y-auto p-5 sm:p-7 flex-1">
+        <!-- Main 2-Column Checkout Layout (Hidden when Order Success is shown) -->
+        <div id="checkoutMainView" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Column: Cart Items List (7 cols) -->
+          <div class="lg:col-span-7 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display font-bold text-lg text-indigo-950 flex items-center gap-2">
+                <span>Your Selected Books</span>
+                <span id="modalCartBadge" class="px-2.5 py-0.5 rounded-full bg-teal-300 text-indigo-950 text-xs font-extrabold border border-indigo-950">
+                  0 items
+                </span>
+              </h3>
+              <button
+                onclick="closeCheckoutModal()"
+                class="text-xs font-extrabold text-violet-700 hover:text-rose-600 underline"
+              >
+                + Add More Books
+              </button>
+            </div>
+
+            <!-- Cart Items Container -->
+            <div id="cartItemsContainer" class="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Empty Cart inside Checkout Box -->
+            <div id="modalEmptyCart" class="hidden rounded-2xl border-2 border-dashed border-indigo-950/30 bg-amber-50 p-8 text-center my-2">
+              <i class="fa-solid fa-cart-plus text-3xl text-indigo-950/50 mb-2"></i>
+              <p class="font-display font-bold text-lg text-indigo-950">Your Checkout Box is Empty</p>
+              <p class="text-xs text-indigo-950/70 mt-1 mb-4">Add any of our 2026 bestsellers (all under ₹499) to start your order!</p>
+              <button
+                onclick="closeCheckoutModal()"
+                class="px-4 py-2 rounded-xl bg-amber-400 text-indigo-950 font-extrabold text-xs border-2 border-indigo-950 shadow-neo-sm"
+              >
+                Browse Books Now
+              </button>
+            </div>
+
+            <!-- Quick Add Recommended Books Strip inside Checkout Box -->
+            <div class="mt-5 pt-4 border-t-2 border-indigo-950/10">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-950/75 mb-2.5">
+                <i class="fa-solid fa-sparkles text-amber-500 mr-1"></i> Quick-Add 2026 Hot Picks Under ₹399:
+              </p>
+              <div id="quickAddRecommendations" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Price Breakdown & Checkout Form (5 cols) -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border-2 border-indigo-950 bg-white p-5 shadow-neo space-y-4">
+              <h3 class="font-display font-bold text-lg text-indigo-950 border-b-2 border-indigo-950/10 pb-2">
+                Order Bill & Checkout
+              </h3>
+
+              <!-- Price Calculation Summary -->
+              <div class="space-y-2 text-sm">
+                <div class="flex justify-between text-indigo-950/80 font-medium">
+                  <span>Original MRP Total:</span>
+                  <span id="billOriginalTotal" class="line-through">₹0</span>
+                </div>
+                <div class="flex justify-between text-emerald-700 font-bold">
+                  <span>2026 Fest Discount (Up to 30%):</span>
+                  <span id="billDiscountSavings">- ₹0</span>
+                </div>
+                <div class="flex justify-between text-indigo-950/80 font-medium">
+                  <span>Express Delivery:</span>
+                  <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 text-xs font-extrabold">FREE</span>
+                </div>
+                <div class="pt-2.5 border-t-2 border-dashed border-indigo-950/20 flex items-center justify-between">
+                  <span class="font-display font-bold text-base text-indigo-950">Total Amount Payable:</span>
+                  <span id="billFinalTotal" class="font-display font-extrabold text-2xl text-rose-600">₹0</span>
+                </div>
+              </div>
+
+              <!-- Customer Delivery Form -->
+              <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-3 pt-2 border-t-2 border-indigo-950/10">
+                <div>
+                  <label class="block text-xs font-extrabold text-indigo-950 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    id="custName"
+                    required
+                    placeholder="e.g., Aarav Sharma"
+                    class="w-full px-3 py-2 rounded-xl border-2 border-indigo-950 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-extrabold text-indigo-950 mb-1">Email *</label>
+                    <input
+                      type="email"
+                      id="custEmail"
+                      required
+                      placeholder="reader@example.com"
+                      class="w-full px-3 py-2 rounded-xl border-2 border-indigo-950 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold text-indigo-950 mb-1">Phone *</label>
+                    <input
+                      type="tel"
+                      id="custPhone"
+                      required
+                      placeholder="+91 98765 43210"
+                      class="w-full px-3 py-2 rounded-xl border-2 border-indigo-950 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold text-indigo-950 mb-1">Delivery Address *</label>
+                  <textarea
+                    id="custAddress"
+                    rows="2"
+                    required
+                    placeholder="House/Flat No., Street, City, State, PIN Code"
+                    class="w-full px-3 py-2 rounded-xl border-2 border-indigo-950 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold text-indigo-950 mb-1">Payment Method</label>
+                  <div class="grid grid-cols-3 gap-2">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="paymentMethod" value="UPI / QR" checked class="peer sr-only" />
+                      <div class="text-center py-2 px-1 rounded-xl border-2 border-indigo-950 text-xs font-bold peer-checked:bg-amber-300 peer-checked:shadow-neo-sm transition-all">
+                        <i class="fa-solid fa-qrcode block mb-0.5"></i> UPI
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="paymentMethod" value="Card" class="peer sr-only" />
+                      <div class="text-center py-2 px-1 rounded-xl border-2 border-indigo-950 text-xs font-bold peer-checked:bg-teal-300 peer-checked:shadow-neo-sm transition-all">
+                        <i class="fa-regular fa-credit-card block mb-0.5"></i> Card
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="paymentMethod" value="Cash on Delivery" class="peer sr-only" />
+                      <div class="text-center py-2 px-1 rounded-xl border-2 border-indigo-950 text-xs font-bold peer-checked:bg-pink-300 peer-checked:shadow-neo-sm transition-all">
+                        <i class="fa-solid fa-money-bill-wave block mb-0.5"></i> COD
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  id="placeOrderBtn"
+                  class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-display font-bold text-base border-2 border-indigo-950 shadow-neo transition-all active:translate-y-0.5 flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-lock"></i>
+                  <span>Place Order • <span id="btnPayAmount">₹0</span></span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Confirmation Screen (Displayed after submitting order) -->
+        <div id="orderSuccessView" class="hidden py-8 px-4 text-center max-w-xl mx-auto">
+          <div class="w-20 h-20 rounded-3xl bg-emerald-400 border-4 border-indigo-950 shadow-neo flex items-center justify-center mx-auto mb-5 text-indigo-950 text-4xl">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-300 text-indigo-950 text-xs font-extrabold uppercase tracking-wider border border-indigo-950">
+            Order Confirmed • #CR2026-<span id="orderIdNum">8492</span>
+          </span>
+          <h3 class="font-display text-3xl font-bold text-indigo-950 mt-3">
+            Thank You, <span id="confirmCustomerName" class="text-rose-600">Reader</span>!
+          </h3>
+          <p class="text-sm text-indigo-950/80 mt-2 leading-relaxed">
+            Your 2026 book bundle has been confirmed and is being packed with care. A receipt has been sent to <strong id="confirmCustomerEmail">your email</strong>.
+          </p>
+
+          <div class="mt-6 rounded-2xl border-2 border-indigo-950 bg-amber-50 p-4 text-left space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="font-bold text-indigo-950/75">Books Ordered:</span>
+              <span id="confirmBookCount" class="font-extrabold text-indigo-950">0 Books</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="font-bold text-indigo-950/75">Total You Saved:</span>
+              <span id="confirmTotalSaved" class="font-extrabold text-emerald-700">₹0</span>
+            </div>
+            <div class="flex justify-between border-t border-indigo-950/15 pt-2">
+              <span class="font-bold text-indigo-950">Total Paid (<span id="confirmPayMethod">UPI</span>):</span>
+              <span id="confirmTotalPaid" class="font-display font-extrabold text-lg text-rose-600">₹0</span>
+            </div>
+          </div>
+
+          <button
+            onclick="finishAndContinueShopping()"
+            class="mt-6 px-6 py-3 rounded-xl bg-indigo-950 text-amber-300 hover:bg-indigo-900 font-bold text-sm border-2 border-indigo-950 shadow-neo"
+          >
+            Continue Exploring 2026 Books
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * Comprehensive 56-Book 2026 Catalog
+     * - 56 distinct books spanning Kids (4-12), Young Adult (13-18), Adults & Fiction,
+     *   Non-Fiction & Growth, and Seniors & Classics.
+     * - Every book has `price` strictly under ₹499 (₹129 to ₹489) and discount up to 30% OFF.
+     * - Every book gets a unique, guaranteed-working custom SVG illustrated book cover.
+     */
+    const RAW_BOOKS_CATALOG = [
+      // ==================== KIDS (AGES 4-12) - 12 BOOKS ====================
+      { id: 1, title: "The Clockwork Treehouse", author: "Ananya Verma", category: "kids", ageLabel: "Kids • Ages 4–12", originalPrice: 299, discountPercent: 30, price: 209, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "treehouse", palette: ["#F59E0B", "#EA580C", "#1E1B4B", "#FDE047"], tagline: "An illustrated adventure into a sky-high mechanical forest." },
+      { id: 2, title: "Captain Mango & Cloud Pirates", author: "Kabir Das", category: "kids", ageLabel: "Kids • Ages 5–10", originalPrice: 259, discountPercent: 30, price: 179, rating: 4.8, isTopSell2026: true, isTopReading2026: true, motif: "ship", palette: ["#FACC15", "#0D9488", "#1E1B4B", "#FB923C"], tagline: "Laugh-out-loud comic chapters with colorful puzzles on every page." },
+      { id: 3, title: "Dinosaur Detective Club", author: "Samira Khan", category: "kids", ageLabel: "Kids • Ages 6–12", originalPrice: 329, discountPercent: 25, price: 246, rating: 4.8, isTopSell2026: true, isTopReading2026: false, motif: "dino", palette: ["#65A30D", "#059669", "#1E1B4B", "#BEF264"], tagline: "Solve fossil clues and prehistoric riddles with Mia and Rex." },
+      { id: 4, title: "Origami Rockets & Paper Planets", author: "Neha Deshmukh", category: "kids", ageLabel: "Kids • Ages 4–11", originalPrice: 280, discountPercent: 29, price: 199, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "rocket", palette: ["#0284C7", "#7C3AED", "#1E1B4B", "#38BDF8"], tagline: "Step-by-step space crafts and bedtime astronomy tales." },
+      { id: 5, title: "The Paintbrush That Woke Up", author: "Ritu Sharma", category: "kids", ageLabel: "Kids • Ages 4–8", originalPrice: 220, discountPercent: 28, price: 158, rating: 4.7, isTopSell2026: false, isTopReading2026: true, motif: "palette", palette: ["#EC4899", "#F59E0B", "#1E1B4B", "#F9A8D4"], tagline: "Every color Aarav paints jumps right off his bedroom easel!" },
+      { id: 6, title: "Secret of the Firefly Subway", author: "Devansh Menon", category: "kids", ageLabel: "Kids • Ages 7–12", originalPrice: 349, discountPercent: 26, price: 258, rating: 4.8, isTopSell2026: false, isTopReading2026: true, motif: "train", palette: ["#10B981", "#0F766E", "#1E1B4B", "#FDE047"], tagline: "A glowing underground train takes kids to the Kingdom of Toys." },
+      { id: 7, title: "Biscuit the Baker Bear", author: "Pooja Hegde", category: "kids", ageLabel: "Kids • Ages 4–7", originalPrice: 199, discountPercent: 30, price: 139, rating: 4.9, isTopSell2026: true, isTopReading2026: false, motif: "crown", palette: ["#D97706", "#F97316", "#1E1B4B", "#FEF08A"], tagline: "Sweet bedtime rhyming stories from a bustling woodland bakery." },
+      { id: 8, title: "Robo-Pup & The Missing Math", author: "Siddharth Rao", category: "kids", ageLabel: "Kids • Ages 6–11", originalPrice: 290, discountPercent: 24, price: 220, rating: 4.7, isTopSell2026: false, isTopReading2026: false, motif: "robot", palette: ["#2563EB", "#06B6D4", "#1E1B4B", "#A5F3FC"], tagline: "Crack funny number mysteries with a gadget-loving puppy." },
+      { id: 9, title: "Underwater Orchestra of Coral Bay", author: "Meenakshi Pillai", category: "kids", ageLabel: "Kids • Ages 5–9", originalPrice: 260, discountPercent: 27, price: 189, rating: 4.8, isTopSell2026: false, isTopReading2026: true, motif: "wave", palette: ["#0D9488", "#0284C7", "#1E1B4B", "#5EEAD4"], tagline: "Whales, octopuses, and seahorses rehearse for the ocean festival." },
+      { id: 10, title: "Panchatantra Remix: 2026 Tales", author: "Gaurav Tiwari", category: "kids", ageLabel: "Kids • Ages 5–12", originalPrice: 310, discountPercent: 30, price: 217, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "sun", palette: ["#EA580C", "#DB2777", "#1E1B4B", "#FDE047"], tagline: "Classic clever animal fables retold with vibrant comic art." },
+      { id: 11, title: "The Bubblegum Time Machine", author: "Zoya Siddiqui", category: "kids", ageLabel: "Kids • Ages 7–12", originalPrice: 275, discountPercent: 22, price: 214, rating: 4.6, isTopSell2026: false, isTopReading2026: false, motif: "clock", palette: ["#E11D48", "#8B5CF6", "#1E1B4B", "#FBCFE8"], tagline: "Blow one giant bubble and bounce straight into ancient history!" },
+      { id: 12, title: "Little Cloud's Big Rainy Day", author: "Nandita Bose", category: "kids", ageLabel: "Kids • Ages 4–7", originalPrice: 185, discountPercent: 30, price: 129, rating: 4.8, isTopSell2026: false, isTopReading2026: false, motif: "cloud", palette: ["#38BDF8", "#6366F1", "#1E1B4B", "#E0F2FE"], tagline: "A gentle picture book teaching kindness, weather, and sharing." },
+
+      // ==================== YOUNG ADULT / TEENS (13-18) - 11 BOOKS ====================
+      { id: 13, title: "Starlight Academy Rebels", author: "Meera Nair", category: "teens", ageLabel: "Young Adult • 13–18", originalPrice: 449, discountPercent: 28, price: 323, rating: 4.8, isTopSell2026: true, isTopReading2026: false, motif: "stars", palette: ["#DB2777", "#F43F5E", "#1E1B4B", "#FDE047"], tagline: "Four teens uncover a cosmic secret beneath their boarding school." },
+      { id: 14, title: "Pixel Hearts & Summer Code", author: "Tanya Malhotra", category: "teens", ageLabel: "Young Adult • 13–18", originalPrice: 399, discountPercent: 25, price: 299, rating: 4.9, isTopSell2026: false, isTopReading2026: true, motif: "gamepad", palette: ["#C026D3", "#EC4899", "#1E1B4B", "#F9A8D4"], tagline: "Two rival teen game developers team up for a national hackathon." },
+      { id: 15, title: "Chronicles of the Glass Dragon", author: "Aryan Sengupta", category: "teens", ageLabel: "Young Adult • Fantasy", originalPrice: 549, discountPercent: 22, price: 428, rating: 4.8, isTopSell2026: true, isTopReading2026: true, motif: "dragon", palette: ["#6D28D9", "#E11D48", "#1E1B4B", "#FBBF24"], tagline: "An epic mythological fantasy reimagined for young readers." },
+      { id: 16, title: "Midnight Skatepark Mysteries", author: "Rishi Kapoor", category: "teens", ageLabel: "Young Adult • 13–18", originalPrice: 380, discountPercent: 26, price: 281, rating: 4.7, isTopSell2026: false, isTopReading2026: true, motif: "bolt", palette: ["#0D9488", "#F59E0B", "#1E1B4B", "#99F6E4"], tagline: "Coded clues left on neon ramps lead to a missing trophy." },
+      { id: 17, title: "Letters to My Future Self (2036)", author: "Sana Sheikh", category: "teens", ageLabel: "Young Adult • 14–18", originalPrice: 350, discountPercent: 29, price: 248, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "envelope", palette: ["#F43F5E", "#FB7185", "#1E1B4B", "#FFE4E6"], tagline: "A heartfelt coming-of-age story about friendship and ambition." },
+      { id: 18, title: "Cyber-Cricket League 2026", author: "Yashvardhan Singh", category: "teens", ageLabel: "Young Adult • Sci-Fi", originalPrice: 420, discountPercent: 24, price: 319, rating: 4.7, isTopSell2026: true, isTopReading2026: false, motif: "trophy", palette: ["#2563EB", "#10B981", "#1E1B4B", "#FDE047"], tagline: "Underdog high-schoolers compete in holographic stadium finals." },
+      { id: 19, title: "The Library of Lost Melodies", author: "Kavya Krishnan", category: "teens", ageLabel: "Young Adult • 13–18", originalPrice: 460, discountPercent: 27, price: 335, rating: 4.8, isTopSell2026: false, isTopReading2026: true, motif: "music", palette: ["#7C3AED", "#EC4899", "#1E1B4B", "#DDD6FE"], tagline: "Every vinyl record in this hidden shop unlocks a forgotten memory." },
+      { id: 20, title: "Zero Gravity Debate Club", author: "Pranav Kulkarni", category: "teens", ageLabel: "Young Adult • 14–18", originalPrice: 390, discountPercent: 20, price: 312, rating: 4.6, isTopSell2026: false, isTopReading2026: false, motif: "planet", palette: ["#4F46E5", "#06B6D4", "#1E1B4B", "#BAE6FD"], tagline: "Teen delegates aboard an orbital station negotiate Earth's future." },
+      { id: 21, title: "Shadow of the Banyan Crown", author: "Divya Menon", category: "teens", ageLabel: "Young Adult • Fantasy", originalPrice: 499, discountPercent: 25, price: 374, rating: 4.8, isTopSell2026: false, isTopReading2026: true, motif: "crown", palette: ["#059669", "#D97706", "#1E1B4B", "#FEF08A"], tagline: "A young forest guardian must awaken four ancient elemental spirits." },
+      { id: 22, title: "Exam Hackers & Study Ninjas", author: "Nikhil Agarwal", category: "teens", ageLabel: "Young Adult • Guide", originalPrice: 320, discountPercent: 30, price: 224, rating: 4.9, isTopSell2026: true, isTopReading2026: false, motif: "brain", palette: ["#EA580C", "#7C3AED", "#1E1B4B", "#FED7AA"], tagline: "Smart memory maps, focus sprints & stress-free study blueprints." },
+      { id: 23, title: "Aurora Over Leh", author: "Tenzin Norbu", category: "teens", ageLabel: "Young Adult • Adventure", originalPrice: 440, discountPercent: 23, price: 338, rating: 4.8, isTopSell2026: false, isTopReading2026: false, motif: "mountain", palette: ["#0284C7", "#14B8A6", "#1E1B4B", "#CCFBF1"], tagline: "A high-altitude photography expedition turns into a daring rescue." },
+
+      // ==================== ADULTS & FICTION - 12 BOOKS ====================
+      { id: 24, title: "Neon Horizon: 2026", author: "Rohan Kulkarni", category: "adults", ageLabel: "Adults • Sci-Fi", originalPrice: 599, discountPercent: 25, price: 449, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "city", palette: ["#312E81", "#7C3AED", "#0F172A", "#2DD4BF"], tagline: "The #1 bestselling sci-fi thriller gripping readers in 2026." },
+      { id: 25, title: "Echoes of the Monsoon Express", author: "Nandini Chatterjee", category: "adults", ageLabel: "Adults • Mystery", originalPrice: 499, discountPercent: 20, price: 399, rating: 4.8, isTopSell2026: true, isTopReading2026: false, motif: "train", palette: ["#0F766E", "#059669", "#1E1B4B", "#A7F3D0"], tagline: "A locked-compartment mystery aboard a cross-country night train." },
+      { id: 26, title: "Letters From a Sapphire Coast", author: "Devika Rao", category: "adults", ageLabel: "Adults • Romance", originalPrice: 499, discountPercent: 30, price: 349, rating: 4.9, isTopSell2026: false, isTopReading2026: true, motif: "wave", palette: ["#0284C7", "#2563EB", "#1E1B4B", "#BAE6FD"], tagline: "An unforgettable coastal drama about second chances and art." },
+      { id: 27, title: "The Glass Alibi", author: "Siddharth Malhotra", category: "adults", ageLabel: "Adults • Thriller", originalPrice: 550, discountPercent: 22, price: 429, rating: 4.8, isTopSell2026: true, isTopReading2026: true, motif: "eye", palette: ["#BE123C", "#1E1B4B", "#090D16", "#FDA4AF"], tagline: "One deleted CCTV frame changes the verdict of Mumbai's biggest trial." },
+      { id: 28, title: "Tea & Cardamom at Dusk", author: "Shalini Nair", category: "adults", ageLabel: "Adults • Drama", originalPrice: 450, discountPercent: 28, price: 324, rating: 4.9, isTopSell2026: false, isTopReading2026: true, motif: "leaf", palette: ["#047857", "#B45309", "#1E1B4B", "#FDE68A"], tagline: "Three generations reunite on a misty Munnar estate to save their legacy." },
+      { id: 29, title: "The Algorithm of Fate", author: "Arjun Nambiar", category: "adults", ageLabel: "Adults • Tech Thriller", originalPrice: 580, discountPercent: 18, price: 475, rating: 4.7, isTopSell2026: true, isTopReading2026: false, motif: "network", palette: ["#4338CA", "#0891B2", "#0F172A", "#67E8F9"], tagline: "A Bengaluru engineer discovers an AI predicting human decisions." },
+      { id: 30, title: "Midnight in Pondicherry", author: "Claire D'Souza", category: "adults", ageLabel: "Adults • Fiction", originalPrice: 470, discountPercent: 25, price: 352, rating: 4.8, isTopSell2026: false, isTopReading2026: true, motif: "lantern", palette: ["#D97706", "#DB2777", "#1E1B4B", "#FEF08A"], tagline: "Bougainvillea lanes, old jazz cafes, and a painter's hidden diary." },
+      { id: 31, title: "The Seventh Witness", author: "Manoj Bajpai", category: "adults", ageLabel: "Adults • Courtroom", originalPrice: 520, discountPercent: 24, price: 395, rating: 4.8, isTopSell2026: true, isTopReading2026: false, motif: "scales", palette: ["#1E3A8A", "#B91C1C", "#0F172A", "#FDE047"], tagline: "A relentless defense lawyer uncovers a conspiracy 15 years in the making." },
+      { id: 32, title: "Saffron Skies Over Jaipur", author: "Mahima Rathore", category: "adults", ageLabel: "Adults • Historical", originalPrice: 499, discountPercent: 26, price: 369, rating: 4.7, isTopSell2026: false, isTopReading2026: false, motif: "arch", palette: ["#C2410C", "#E11D48", "#1E1B4B", "#FED7AA"], tagline: "Royal architects, secret blueprints, and a timeless love story." },
+      { id: 33, title: "The Silent Lighthouse Keeper", author: "Thomas Mathew", category: "adults", ageLabel: "Adults • Mystery", originalPrice: 460, discountPercent: 29, price: 326, rating: 4.8, isTopSell2026: false, isTopReading2026: true, motif: "lighthouse", palette: ["#0F766E", "#1D4ED8", "#0F172A", "#FDE047"], tagline: "Strange Morse signals flash from an island abandoned since 1998." },
+      { id: 34, title: "Recipes for a Rainy Sunday", author: "Anjali Kapoor", category: "adults", ageLabel: "Adults • Feel-Good", originalPrice: 420, discountPercent: 30, price: 294, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "heart", palette: ["#E11D48", "#F59E0B", "#1E1B4B", "#FECDD3"], tagline: "A heartwarming story of strangers bonding over a neighborhood supper club." },
+      { id: 35, title: "Velvet Checkmate", author: "Kunal Deshpande", category: "adults", ageLabel: "Adults • Espionage", originalPrice: 540, discountPercent: 19, price: 437, rating: 4.7, isTopSell2026: false, isTopReading2026: false, motif: "crown", palette: ["#3730A3", "#BE123C", "#090D16", "#E0E7FF"], tagline: "International chess tournaments conceal a high-stakes diplomatic game." },
+
+      // ==================== NON-FICTION & GROWTH - 11 BOOKS ====================
+      { id: 36, title: "Atomic Focus in a Noisy World", author: "Vikramaditya Sen", category: "nonfiction", ageLabel: "Non-Fiction • Growth", originalPrice: 549, discountPercent: 27, price: 399, rating: 4.8, isTopSell2026: true, isTopReading2026: true, motif: "bolt", palette: ["#5B21B6", "#0891B2", "#1E1B4B", "#67E8F9"], tagline: "Practical 2026 blueprint for deep work, clarity, and joyful habits." },
+      { id: 37, title: "The Wealth Canvas for Beginners", author: "Priya Menon", category: "nonfiction", ageLabel: "Non-Fiction • Finance", originalPrice: 599, discountPercent: 20, price: 479, rating: 4.7, isTopSell2026: true, isTopReading2026: false, motif: "chart", palette: ["#047857", "#0D9488", "#1E1B4B", "#A7F3D0"], tagline: "Visual, jargon-free personal finance & SIP guide tailored for 2026." },
+      { id: 38, title: "Design Your Everyday Joy", author: "Karan Bedi", category: "nonfiction", ageLabel: "Non-Fiction • Creativity", originalPrice: 460, discountPercent: 24, price: 349, rating: 4.7, isTopSell2026: false, isTopReading2026: true, motif: "palette", palette: ["#F43F5E", "#FB923C", "#1E1B4B", "#FEF08A"], tagline: "How color, curiosity, and micro-habits spark daily creativity." },
+      { id: 39, title: "AI & Humanity: The 2026 Playbook", author: "Dr. Arvind Subramanian", category: "nonfiction", ageLabel: "Non-Fiction • Tech", originalPrice: 580, discountPercent: 16, price: 487, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "network", palette: ["#1D4ED8", "#7C3AED", "#0F172A", "#93C5FD"], tagline: "How smart creators and professionals thrive alongside intelligent tools." },
+      { id: 40, title: "Speak With Calm Confidence", author: "Radhika Apte-Joshi", category: "nonfiction", ageLabel: "Non-Fiction • Career", originalPrice: 420, discountPercent: 28, price: 302, rating: 4.8, isTopSell2026: false, isTopReading2026: true, motif: "mic", palette: ["#0D9488", "#2563EB", "#1E1B4B", "#99F6E4"], tagline: "Master storytelling, interviews, and stage presence without anxiety." },
+      { id: 41, title: "The 5 AM Chai Ritual", author: "Sandeep Mahesh", category: "nonfiction", ageLabel: "Non-Fiction • Mindset", originalPrice: 399, discountPercent: 30, price: 279, rating: 4.8, isTopSell2026: true, isTopReading2026: false, motif: "sun", palette: ["#D97706", "#EA580C", "#1E1B4B", "#FDE68A"], tagline: "Build peaceful morning routines designed for real Indian households." },
+      { id: 42, title: "Zero to Startup in 90 Days", author: "Varun Malhotra", category: "nonfiction", ageLabel: "Non-Fiction • Business", originalPrice: 550, discountPercent: 22, price: 429, rating: 4.7, isTopSell2026: true, isTopReading2026: false, motif: "rocket", palette: ["#7C3AED", "#DB2777", "#1E1B4B", "#FBCFE8"], tagline: "Lean validation, customer love, and profitable bootstrapping lessons." },
+      { id: 43, title: "Sleep Smarter, Live Brighter", author: "Dr. Meera Krishnan", category: "nonfiction", ageLabel: "Non-Fiction • Health", originalPrice: 440, discountPercent: 25, price: 330, rating: 4.9, isTopSell2026: false, isTopReading2026: true, motif: "moon", palette: ["#312E81", "#0284C7", "#0F172A", "#BAE6FD"], tagline: "Evidence-backed circadian science for deep rest and daytime energy." },
+      { id: 44, title: "Psychology of Everyday Choices", author: "Prof. Amitabh Sen", category: "nonfiction", ageLabel: "Non-Fiction • Science", originalPrice: 499, discountPercent: 24, price: 379, rating: 4.8, isTopSell2026: false, isTopReading2026: true, motif: "brain", palette: ["#6D28D9", "#059669", "#1E1B4B", "#DDD6FE"], tagline: "Why we buy, procrastinate, and form habits—decoded simply." },
+      { id: 45, title: "Green Balconies & Urban Gardens", author: "Swati Deshmukh", category: "nonfiction", ageLabel: "Non-Fiction • Lifestyle", originalPrice: 380, discountPercent: 29, price: 269, rating: 4.8, isTopSell2026: false, isTopReading2026: false, motif: "leaf", palette: ["#15803D", "#65A30D", "#1E1B4B", "#DCFCE7"], tagline: "Grow herbs, flowers, and veggies in compact apartment spaces." },
+      { id: 46, title: "History of India in 50 Inventions", author: "Devika Chaturvedi", category: "nonfiction", ageLabel: "Non-Fiction • History", originalPrice: 520, discountPercent: 21, price: 410, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "compass", palette: ["#B45309", "#0F766E", "#1E1B4B", "#FDE047"], tagline: "From ancient metallurgy and zero to modern space breakthroughs." },
+
+      // ==================== SENIORS & CLASSICS (55+) - 10 BOOKS ====================
+      { id: 47, title: "The Calm Morning Garden", author: "Dr. Suresh Iyer", category: "seniors", ageLabel: "Seniors • Large Print", originalPrice: 399, discountPercent: 30, price: 279, rating: 4.9, isTopSell2026: false, isTopReading2026: true, motif: "leaf", palette: ["#059669", "#14B8A6", "#1E1B4B", "#A7F3D0"], tagline: "Heartwarming stories, botanical reflections & large-print comfort." },
+      { id: 48, title: "Timeless Tales of Old Banaras", author: "Harishankar Joshi", category: "seniors", ageLabel: "Seniors • Classics", originalPrice: 450, discountPercent: 29, price: 319, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "arch", palette: ["#D97706", "#B91C1C", "#1E1B4B", "#FDE68A"], tagline: "Nostalgic short stories celebrating friendship, music, and heritage." },
+      { id: 49, title: "The Mindful Grandparent's Journal", author: "Lakshmi Narayanan", category: "seniors", ageLabel: "Seniors • Wellness", originalPrice: 380, discountPercent: 25, price: 285, rating: 4.8, isTopSell2026: false, isTopReading2026: false, motif: "heart", palette: ["#0D9488", "#F59E0B", "#1E1B4B", "#CCFBF1"], tagline: "Guided memory prompts, gentle wellness tips, and joyful wisdom." },
+      { id: 50, title: "Golden Years Yoga & Pranayama", author: "Acharya Raghavendra", category: "seniors", ageLabel: "Seniors • Health", originalPrice: 360, discountPercent: 30, price: 252, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "sun", palette: ["#EA580C", "#059669", "#1E1B4B", "#FEF08A"], tagline: "Chair-friendly stretches and breathing exercises with clear diagrams." },
+      { id: 51, title: "Letters Across Decades (Large Print)", author: "Padma Subrahmanyam", category: "seniors", ageLabel: "Seniors • Large Print", originalPrice: 420, discountPercent: 26, price: 310, rating: 4.8, isTopSell2026: false, isTopReading2026: true, motif: "envelope", palette: ["#0284C7", "#0D9488", "#1E1B4B", "#E0F2FE"], tagline: "Witty, uplifting correspondence between two lifelong friends." },
+      { id: 52, title: "Ragas of the Evening Sky", author: "Pandit Vishwanath Rao", category: "seniors", ageLabel: "Seniors • Arts & Music", originalPrice: 470, discountPercent: 24, price: 357, rating: 4.9, isTopSell2026: false, isTopReading2026: true, motif: "music", palette: ["#7C3AED", "#D97706", "#1E1B4B", "#EDE9FE"], tagline: "Stories behind India's greatest classical maestros and melodies." },
+      { id: 53, title: "The Second Innings Adventure Club", author: "Brig. Vikram Rathore", category: "seniors", ageLabel: "Seniors • Humor", originalPrice: 440, discountPercent: 27, price: 321, rating: 4.8, isTopSell2026: true, isTopReading2026: false, motif: "compass", palette: ["#047857", "#2563EB", "#1E1B4B", "#D1FAE5"], tagline: "Four retirees in Pune form a hilarious neighborhood detective squad." },
+      { id: 54, title: "Wisdom of the Upanishads Made Simple", author: "Swami Chinmayananda Das", category: "seniors", ageLabel: "Seniors • Philosophy", originalPrice: 399, discountPercent: 28, price: 287, rating: 4.9, isTopSell2026: true, isTopReading2026: true, motif: "lantern", palette: ["#B45309", "#7C3AED", "#1E1B4B", "#FEF3C7"], tagline: "Peaceful, accessible reflections on joy, purpose, and inner calm." },
+      { id: 55, title: "Memories of Malgudi & Beyond", author: "R. K. Sundaram", category: "seniors", ageLabel: "Seniors • Classics", originalPrice: 410, discountPercent: 25, price: 307, rating: 4.8, isTopSell2026: false, isTopReading2026: false, motif: "train", palette: ["#0F766E", "#D97706", "#1E1B4B", "#FEF08A"], tagline: "Charming small-town tales in crisp, easy-to-read large typography." },
+      { id: 56, title: "Brain Games & Crosswords for 60+", author: "Prof. Shakuntala Nair", category: "seniors", ageLabel: "Seniors • Puzzles", originalPrice: 299, discountPercent: 30, price: 209, rating: 4.9, isTopSell2026: true, isTopReading2026: false, motif: "brain", palette: ["#10B981", "#0284C7", "#1E1B4B", "#ECFDF5"], tagline: "150 large-print word puzzles, memory teasers, and trivia." }
+    ];
+
+    /**
+     * Generates a unique, richly illustrated SVG Book Cover Data-URI for EVERY SINGLE BOOK.
+     * Because it renders inline via data URI, 100% of all 56 books always show crisp,
+     * vibrant, bespoke book cover artwork with zero external network failures.
+     */
+    function makeBookCoverDataURI(book) {
+      const [c1, c2, cDark, cAccent] = book.palette || ["#312E81", "#7C3AED", "#1E1B4B", "#FDE047"];
+      const uid = `b${book.id}`;
+
+      // Custom geometric & thematic vector centerpiece per book motif
+      const motifShapes = {
+        treehouse: `<circle cx="200" cy="145" r="78" fill="${cAccent}" fill-opacity="0.22"/><rect x="186" y="165" width="28" height="95" rx="6" fill="${cDark}"/><polygon points="200,72 132,168 268,168" fill="${cAccent}"/><rect x="165" y="132" width="70" height="44" rx="8" fill="${cDark}" stroke="${cAccent}" stroke-width="4"/><circle cx="200" cy="154" r="10" fill="${cAccent}"/>`,
+        ship: `<path d="M95,180 Q200,210 305,180" stroke="${cAccent}" stroke-width="8" fill="none" stroke-linecap="round"/><polygon points="120,175 280,175 255,215 145,215" fill="${cDark}"/><polygon points="200,75 200,165 268,155" fill="${cAccent}"/><polygon points="192,90 192,165 138,158" fill="#FFFFFF" fill-opacity="0.85"/>`,
+        dino: `<circle cx="200" cy="150" r="82" fill="${cAccent}" fill-opacity="0.24"/><path d="M135,210 Q145,115 215,115 Q265,115 268,155 L235,165 L235,210 Z" fill="${cDark}"/><circle cx="236" cy="136" r="7" fill="${cAccent}"/><polygon points="160,115 172,95 184,115" fill="${cAccent}"/><polygon points="190,112 202,92 214,112" fill="${cAccent}"/>`,
+        rocket: `<circle cx="200" cy="150" r="84" fill="${cAccent}" fill-opacity="0.18"/><polygon points="200,68 232,145 224,205 176,205 168,145" fill="#FFFFFF"/><polygon points="200,68 220,115 180,115" fill="${cAccent}"/><polygon points="168,175 142,212 176,202" fill="${cDark}"/><polygon points="232,175 258,212 224,202" fill="${cDark}"/><circle cx="200" cy="148" r="15" fill="${cDark}" stroke="${cAccent}" stroke-width="4"/>`,
+        palette: `<circle cx="200" cy="150" r="82" fill="#FFFFFF" fill-opacity="0.2"/><ellipse cx="200" cy="155" rx="85" ry="62" fill="${cDark}"/><circle cx="165" cy="140" r="13" fill="#F43F5E"/><circle cx="200" cy="126" r="13" fill="#FACC15"/><circle cx="235" cy="142" r="13" fill="#38BDF8"/><circle cx="222" cy="175" r="13" fill="#4ADE80"/><circle cx="172" cy="175" r="11" fill="${c1}"/>`,
+        train: `<rect x="122" y="102" width="156" height="96" rx="22" fill="${cDark}" stroke="${cAccent}" stroke-width="4"/><rect x="142" y="120" width="116" height="36" rx="8" fill="${cAccent}"/><circle cx="155" cy="178" r="11" fill="#FFFFFF"/><circle cx="245" cy="178" r="11" fill="#FFFFFF"/><line x1="110" y1="212" x2="290" y2="212" stroke="${cAccent}" stroke-width="6" stroke-linecap="round"/>`,
+        crown: `<circle cx="200" cy="150" r="80" fill="${cAccent}" fill-opacity="0.2"/><polygon points="122,195 136,115 174,152 200,98 226,152 264,115 278,195" fill="${cAccent}" stroke="${cDark}" stroke-width="5" stroke-linejoin="round"/><rect x="122" y="195" width="156" height="18" rx="6" fill="${cDark}"/>`,
+        robot: `<rect x="140" y="105" width="120" height="98" rx="20" fill="${cDark}" stroke="${cAccent}" stroke-width="4"/><line x1="200" y1="74" x2="200" y2="105" stroke="${cAccent}" stroke-width="6"/><circle cx="200" cy="68" r="10" fill="${cAccent}"/><circle cx="174" cy="145" r="14" fill="${cAccent}"/><circle cx="226" cy="145" r="14" fill="${cAccent}"/><rect x="168" y="175" width="64" height="10" rx="5" fill="#FFFFFF"/>`,
+        wave: `<circle cx="200" cy="145" r="82" fill="${cAccent}" fill-opacity="0.24"/><path d="M105,155 Q152,115 200,155 T295,155" stroke="#FFFFFF" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M105,185 Q152,145 200,185 T295,185" stroke="${cAccent}" stroke-width="10" fill="none" stroke-linecap="round"/>`,
+        sun: `<circle cx="200" cy="150" r="54" fill="${cAccent}"/><circle cx="200" cy="150" r="78" fill="none" stroke="${cAccent}" stroke-width="6" stroke-dasharray="14 12"/><circle cx="200" cy="150" r="96" fill="none" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="3"/>`,
+        clock: `<circle cx="200" cy="150" r="76" fill="${cDark}" stroke="${cAccent}" stroke-width="8"/><circle cx="200" cy="150" r="8" fill="${cAccent}"/><line x1="200" y1="150" x2="200" y2="104" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/><line x1="200" y1="150" x2="236" y2="164" stroke="${cAccent}" stroke-width="6" stroke-linecap="round"/>`,
+        cloud: `<circle cx="165" cy="160" r="42" fill="#FFFFFF"/><circle cx="212" cy="146" r="50" fill="#FFFFFF"/><circle cx="250" cy="166" r="36" fill="#FFFFFF"/><rect x="145" y="162" width="125" height="40" rx="20" fill="#FFFFFF"/><circle cx="212" cy="112" r="24" fill="${cAccent}"/>`,
+        stars: `<polygon points="200,74 221,132 282,132 232,168 251,225 200,190 149,225 168,168 118,132 179,132" fill="${cAccent}" stroke="${cDark}" stroke-width="4"/><circle cx="128" cy="95" r="8" fill="#FFFFFF"/><circle cx="274" cy="98" r="6" fill="#FFFFFF"/>`,
+        gamepad: `<rect x="118" y="116" width="164" height="84" rx="36" fill="${cDark}" stroke="${cAccent}" stroke-width="5"/><line x1="158" y1="144" x2="158" y2="172" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><line x1="144" y1="158" x2="172" y2="158" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><circle cx="236" cy="148" r="9" fill="${cAccent}"/><circle cx="254" cy="166" r="9" fill="#38BDF8"/>`,
+        dragon: `<circle cx="200" cy="150" r="82" fill="${cAccent}" fill-opacity="0.22"/><path d="M135,195 C135,115 235,90 258,145 C272,178 220,210 185,180 C165,162 192,135 215,148" stroke="${cAccent}" stroke-width="14" fill="none" stroke-linecap="round"/><polygon points="246,124 274,116 262,144" fill="#FFFFFF"/>`,
+        bolt: `<circle cx="200" cy="150" r="80" fill="${cDark}" fill-opacity="0.45"/><polygon points="214,72 146,162 196,162 182,228 254,136 204,136" fill="${cAccent}" stroke="#FFFFFF" stroke-width="3"/>`,
+        envelope: `<rect x="122" y="106" width="156" height="102" rx="14" fill="#FFFFFF" stroke="${cDark}" stroke-width="5"/><polyline points="124,110 200,166 276,110" fill="none" stroke="${c1}" stroke-width="6"/><circle cx="200" cy="164" r="14" fill="${cAccent}"/>`,
+        trophy: `<path d="M150,95 H250 V142 C250,174 228,192 200,192 C172,192 150,174 150,142 Z" fill="${cAccent}" stroke="${cDark}" stroke-width="4"/><rect x="188" y="192" width="24" height="24" fill="${cDark}"/><rect x="162" y="214" width="76" height="14" rx="6" fill="${cDark}"/>`,
+        music: `<circle cx="200" cy="150" r="80" fill="${cDark}" stroke="${cAccent}" stroke-width="5"/><circle cx="200" cy="150" r="26" fill="${cAccent}"/><circle cx="200" cy="150" r="9" fill="${cDark}"/>`,
+        planet: `<circle cx="200" cy="150" r="56" fill="${cAccent}"/><ellipse cx="200" cy="150" rx="102" ry="26" transform="rotate(-18 200 150)" fill="none" stroke="#FFFFFF" stroke-width="8"/>`,
+        mountain: `<polygon points="105,212 178,96 248,212" fill="${cDark}"/><polygon points="168,212 232,114 296,212" fill="${cAccent}" fill-opacity="0.9"/><polygon points="178,96 156,132 178,124 198,134" fill="#FFFFFF"/>`,
+        city: `<rect x="124" y="128" width="38" height="86" fill="${cDark}"/><rect x="170" y="88" width="46" height="126" fill="${cDark}" stroke="${cAccent}" stroke-width="3"/><rect x="224" y="112" width="48" height="102" fill="${cDark}"/><rect x="182" y="104" width="8" height="14" fill="${cAccent}"/><rect x="198" y="104" width="8" height="14" fill="${cAccent}"/><rect x="182" y="130" width="8" height="14" fill="${cAccent}"/><rect x="198" y="130" width="8" height="14" fill="${cAccent}"/>`,
+        eye: `<path d="M112,150 Q200,82 288,150 Q200,218 112,150 Z" fill="#FFFFFF" stroke="${cDark}" stroke-width="5"/><circle cx="200" cy="150" r="32" fill="${c1}"/><circle cx="200" cy="150" r="14" fill="${cDark}"/><circle cx="208" cy="142" r="5" fill="#FFFFFF"/>`,
+        leaf: `<path d="M200,76 C262,102 272,178 200,220 C128,178 138,102 200,76 Z" fill="${cAccent}" stroke="${cDark}" stroke-width="4"/><line x1="200" y1="95" x2="200" y2="216" stroke="${cDark}" stroke-width="5" stroke-linecap="round"/>`,
+        network: `<line x1="145" y1="115" x2="255" y2="115" stroke="${cAccent}" stroke-width="4"/><line x1="145" y1="115" x2="200" y2="195" stroke="${cAccent}" stroke-width="4"/><line x1="255" y1="115" x2="200" y2="195" stroke="${cAccent}" stroke-width="4"/><line x1="200" y1="150" x2="145" y2="115" stroke="#FFFFFF" stroke-width="3"/><line x1="200" y1="150" x2="255" y2="115" stroke="#FFFFFF" stroke-width="3"/><circle cx="145" cy="115" r="14" fill="${cAccent}"/><circle cx="255" cy="115" r="14" fill="${cAccent}"/><circle cx="200" cy="195" r="14" fill="${cAccent}"/><circle cx="200" cy="150" r="18" fill="#FFFFFF"/>`,
+        lantern: `<rect x="164" y="106" width="72" height="92" rx="16" fill="${cAccent}" stroke="${cDark}" stroke-width="5"/><polygon points="154,106 200,76 246,106" fill="${cDark}"/><circle cx="200" cy="152" r="18" fill="#FFFFFF"/>`,
+        scales: `<line x1="200" y1="84" x2="200" y2="212" stroke="${cAccent}" stroke-width="7"/><line x1="132" y1="114" x2="268" y2="114" stroke="#FFFFFF" stroke-width="6"/><polygon points="132,114 112,162 152,162" fill="${cAccent}"/><polygon points="268,114 248,162 288,162" fill="${cAccent}"/>`,
+        arch: `<path d="M132,214 V142 C132,98 268,98 268,142 V214 Z" fill="${cDark}" stroke="${cAccent}" stroke-width="5"/><path d="M162,214 V152 C162,124 238,124 238,152 V214 Z" fill="${cAccent}"/>`,
+        lighthouse: `<polygon points="182,102 218,102 230,214 170,214" fill="#FFFFFF" stroke="${cDark}" stroke-width="4"/><rect x="176" y="136" width="48" height="18" fill="${c1}"/><rect x="173" y="174" width="54" height="18" fill="${c1}"/><rect x="184" y="80" width="32" height="22" fill="${cAccent}"/>`,
+        heart: `<path d="M200,208 C135,164 114,122 146,96 C168,78 192,92 200,108 C208,92 232,78 254,96 C286,122 265,164 200,208 Z" fill="${cAccent}" stroke="${cDark}" stroke-width="4"/>`,
+        chart: `<rect x="132" y="164" width="28" height="48" rx="4" fill="#FFFFFF"/><rect x="174" y="136" width="28" height="76" rx="4" fill="${cAccent}"/><rect x="216" y="102" width="28" height="110" rx="4" fill="${cDark}" stroke="${cAccent}" stroke-width="3"/><polyline points="136,144 186,116 238,84" fill="none" stroke="${cAccent}" stroke-width="6" stroke-linecap="round"/>`,
+        mic: `<rect x="180" y="84" width="40" height="74" rx="20" fill="${cAccent}" stroke="${cDark}" stroke-width="4"/><path d="M158,136 C158,176 242,176 242,136" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/><line x1="200" y1="168" x2="200" y2="208" stroke="#FFFFFF" stroke-width="6"/>`,
+        moon: `<circle cx="200" cy="150" r="78" fill="${cAccent}" fill-opacity="0.16"/><path d="M214,88 A62,62 0 1,0 262,182 A48,48 0 1,1 214,88 Z" fill="${cAccent}"/><circle cx="246" cy="112" r="7" fill="#FFFFFF"/>`,
+        brain: `<circle cx="176" cy="146" r="44" fill="${cAccent}"/><circle cx="224" cy="146" r="44" fill="${cAccent}"/><circle cx="182" cy="118" r="28" fill="${cAccent}"/><circle cx="218" cy="118" r="28" fill="${cAccent}"/><line x1="200" y1="98" x2="200" y2="192" stroke="${cDark}" stroke-width="5"/>`,
+        compass: `<circle cx="200" cy="150" r="76" fill="${cDark}" stroke="${cAccent}" stroke-width="6"/><polygon points="200,92 216,150 200,208 184,150" fill="${cAccent}"/><polygon points="142,150 200,134 258,150 200,166" fill="#FFFFFF" fill-opacity="0.85"/>`
+      };
+
+      const artwork = motifShapes[book.motif] || motifShapes.stars;
+      const badgeNum = String(book.id).padStart(2, '0');
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="480" viewBox="0 0 400 480">
+          <defs>
+            <linearGradient id="g_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="55%" stop-color="${c2}"/>
+              <stop offset="100%" stop-color="${cDark}"/>
+            </linearGradient>
+            <pattern id="dots_${uid}" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="1.6" fill="#FFFFFF" fill-opacity="0.14"/>
+            </pattern>
+          </defs>
+          <rect width="400" height="480" fill="url(#g_${uid})"/>
+          <rect width="400" height="480" fill="url(#dots_${uid})"/>
+          <!-- Decorative Editorial Framing -->
+          <rect x="24" y="22" width="352" height="436" rx="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2.5"/>
+          <circle cx="342" cy="64" r="46" fill="#FFFFFF" fill-opacity="0.1"/>
+          <text x="330" y="68" fill="#FFFFFF" fill-opacity="0.55" font-family="sans-serif" font-weight="800" font-size="16">#${badgeNum}</text>
+          <!-- Center Bespoke Book Illustration -->
+          ${artwork}
+        </svg>
+      `;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    // Hydrate all 56 books with guaranteed unique SVG cover data URIs and category icons
+    const CATEGORY_ICONS = {
+      kids: "fa-rocket",
+      teens: "fa-wand-magic-sparkles",
+      adults: "fa-book-open",
+      nonfiction: "fa-lightbulb",
+      seniors: "fa-mug-hot"
+    };
+
+    const CATEGORY_BADGES = {
+      kids: "bg-amber-300 text-indigo-950",
+      teens: "bg-pink-300 text-indigo-950",
+      adults: "bg-teal-300 text-indigo-950",
+      nonfiction: "bg-violet-300 text-indigo-950",
+      seniors: "bg-emerald-300 text-indigo-950"
+    };
+
+    const CATEGORY_GRADIENTS = {
+      kids: "from-amber-400 via-orange-500 to-rose-500",
+      teens: "from-pink-500 via-purple-600 to-indigo-800",
+      adults: "from-indigo-800 via-teal-700 to-emerald-800",
+      nonfiction: "from-violet-700 via-indigo-700 to-cyan-600",
+      seniors: "from-emerald-700 via-teal-600 to-amber-600"
+    };
+
+    const BOOKS_DATA = RAW_BOOKS_CATALOG.map(book => ({
+      ...book,
+      icon: CATEGORY_ICONS[book.category] || "fa-book",
+      accentBadge: CATEGORY_BADGES[book.category] || "bg-amber-300 text-indigo-950",
+      coverGradient: CATEGORY_GRADIENTS[book.category] || "from-indigo-800 to-violet-800",
+      coverPhoto: makeBookCoverDataURI(book)
+    }));
+
+    function handleCoverImgError(imgEl, bookId) {
+      const book = BOOKS_DATA.find(b => b.id === bookId);
+      if (book && !imgEl.dataset.fallbackApplied) {
+        imgEl.dataset.fallbackApplied = 'true';
+        imgEl.src = makeBookCoverDataURI(book);
+      }
+    }
+
+    // ==================== APPLICATION STATE ====================
+    // IMPORTANT: Cart starts 100% EMPTY ([])! Books are ONLY added when the user clicks Add to Cart or Buy Now.
+    let state = {
+      categoryFilter: 'all',      // 'all', 'kids', 'teens', 'adults', 'nonfiction', 'seniors'
+      specialFilter: null,        // null, 'top-sell', 'top-reading'
+      searchQuery: '',
+      sortBy: 'featured',
+      cart: []
+    };
+
+    // ==================== FILTER & SORT PIPELINE ====================
+    function getFilteredBooks() {
+      let filtered = [...BOOKS_DATA];
+
+      // 1. Category Filter
+      if (state.categoryFilter !== 'all') {
+        filtered = filtered.filter(b => b.category === state.categoryFilter);
+      }
+
+      // 2. Special 2026 Filter (Top Sells 2026 or Top Reading 2026)
+      if (state.specialFilter === 'top-sell') {
+        filtered = filtered.filter(b => b.isTopSell2026);
+      } else if (state.specialFilter === 'top-reading') {
+        filtered = filtered.filter(b => b.isTopReading2026);
+      }
+
+      // 3. Search Query Filter
+      if (state.searchQuery.trim() !== '') {
+        const q = state.searchQuery.toLowerCase().trim();
+        filtered = filtered.filter(
+          b =>
+            b.title.toLowerCase().includes(q) ||
+            b.author.toLowerCase().includes(q) ||
+            b.ageLabel.toLowerCase().includes(q) ||
+            b.tagline.toLowerCase().includes(q)
+        );
+      }
+
+      // 4. Sorting
+      switch (state.sortBy) {
+        case 'price-low':
+          filtered.sort((a, b) => a.price - b.price);
+          break;
+        case 'price-high':
+          filtered.sort((a, b) => b.price - a.price);
+          break;
+        case 'discount':
+          filtered.sort((a, b) => b.discountPercent - a.discountPercent);
+          break;
+        case 'rating':
+          filtered.sort((a, b) => b.rating - a.rating);
+          break;
+        default:
+          // Featured keeps curated order
+          break;
+      }
+
+      return filtered;
+    }
+
+    // ==================== RENDER BOOK CATALOG ====================
+    function renderBooks() {
+      const grid = document.getElementById('booksGrid');
+      const emptyState = document.getElementById('emptyState');
+      const countBadge = document.getElementById('bookCountBadge');
+      const heading = document.getElementById('catalogHeading');
+      const resetBtn = document.getElementById('resetFilterBtn');
+
+      const books = getFilteredBooks();
+      countBadge.textContent = `${books.length} ${books.length === 1 ? 'Book' : 'Books'}`;
+
+      // Update Heading based on active filter
+      const categoryTitles = {
+        all: 'All 2026 Books Collection',
+        kids: 'Kids Books (Ages 4–12)',
+        teens: 'Young Adult & Teens (Ages 13–18)',
+        adults: 'Adults & Fiction Bestsellers',
+        nonfiction: 'Non-Fiction & Self-Growth',
+        seniors: 'Seniors & Timeless Classics'
+      };
+
+      if (state.specialFilter === 'top-sell') {
+        heading.textContent = '🔥 Top Sells of 2026';
+      } else if (state.specialFilter === 'top-reading') {
+        heading.textContent = '⭐ Top Reading Books of 2026';
+      } else {
+        heading.textContent = categoryTitles[state.categoryFilter] || 'All 2026 Books Collection';
+      }
+
+      // Show/Hide Reset Filter button
+      const hasActiveFilter =
+        state.categoryFilter !== 'all' ||
+        state.specialFilter !== null ||
+        state.searchQuery.trim() !== '';
+      resetBtn.classList.toggle('hidden', !hasActiveFilter);
+
+      if (books.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = books
+        .map(book => {
+          const inCartItem = state.cart.find(item => item.bookId === book.id);
+          const qtyInCart = inCartItem ? inCartItem.quantity : 0;
+
+          return `
+            <article class="book-cover-card flex flex-col justify-between rounded-2xl border-2 border-indigo-950 bg-white shadow-neo overflow-hidden">
+              <!-- Top Visual Book Cover Photo Area -->
+              <div>
+                <div class="book-spine relative h-60 bg-gradient-to-br ${book.coverGradient} overflow-hidden border-b-2 border-indigo-950">
+                  <!-- Full-Bleed High-Contrast Book Cover Photography -->
+                  <img
+                    src="${book.coverPhoto}"
+                    alt="${book.title} book cover photo"
+                    loading="lazy"
+                    onerror="handleCoverImgError(this, ${book.id})"
+                    class="book-cover-img absolute inset-0 w-full h-full object-cover object-center"
+                  />
+
+                  <!-- Rich Editorial Vignette Overlay for Maximum Text Contrast -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-indigo-950/95 via-indigo-950/35 to-black/35"></div>
+
+                  <!-- Foreground Cover Layout -->
+                  <div class="relative z-10 h-full p-4 flex flex-col justify-between text-white">
+                    <!-- Top Badges Row: Discount + 2026 Tag -->
+                    <div class="flex items-start justify-between gap-2 pl-2">
+                      <span class="px-2.5 py-1 rounded-lg bg-indigo-950/95 text-amber-300 font-extrabold text-xs border border-amber-300/60 shadow-md">
+                        ${book.discountPercent}% OFF
+                      </span>
+
+                      <div class="flex flex-col items-end gap-1">
+                        ${
+                          book.isTopSell2026
+                            ? `<span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold uppercase tracking-wider border border-indigo-950 shadow-md">
+                                 🔥 Top Sell '26
+                               </span>`
+                            : ''
+                        }
+                        ${
+                          book.isTopReading2026
+                            ? `<span class="px-2 py-0.5 rounded-md bg-amber-300 text-indigo-950 text-[10px] font-extrabold uppercase tracking-wider border border-indigo-950 shadow-md">
+                                 ⭐ Top Read '26
+                               </span>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Bottom Book Cover Title & Author Overlay -->
+                    <div class="pl-3 mt-auto">
+                      <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/20 backdrop-blur-md border border-white/30 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid ${book.icon} text-amber-300"></i>
+                        <span>2026 Edition</span>
+                      </div>
+                      <h3 class="font-display font-bold text-lg leading-snug text-white drop-shadow line-clamp-2">
+                        ${book.title}
+                      </h3>
+                      <div class="flex items-center justify-between text-xs font-semibold text-amber-200 mt-1">
+                        <span>By ${book.author}</span>
+                        <span class="bg-indigo-950/80 text-white px-2 py-0.5 rounded-md border border-white/20">
+                          <i class="fa-solid fa-star text-amber-300 mr-0.5"></i>${book.rating}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card Body Details -->
+                <div class="p-4">
+                  <!-- Age Group Pill & Under ₹499 Tag -->
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border border-indigo-950 ${book.accentBadge}">
+                      ${book.ageLabel}
+                    </span>
+                    <span class="text-[11px] font-bold text-emerald-700">
+                      <i class="fa-solid fa-circle-check mr-0.5"></i>Under ₹499
+                    </span>
+                  </div>
+
+                  <h4 class="font-display font-bold text-base text-indigo-950 line-clamp-1" title="${book.title}">
+                    ${book.title}
+                  </h4>
+                  <p class="text-xs text-indigo-950/70 mt-1 line-clamp-2 leading-relaxed">
+                    ${book.tagline}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Price & Action Buttons Footer -->
+              <div class="px-4 pb-4 pt-2 border-t border-indigo-950/10 bg-amber-50/40">
+                <div class="flex items-baseline justify-between mb-3">
+                  <div class="flex items-baseline gap-2">
+                    <span class="font-display font-extrabold text-2xl text-indigo-950">₹${book.price}</span>
+                    <span class="text-xs font-bold text-indigo-950/45 line-through">₹${book.originalPrice}</span>
+                  </div>
+                  <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                    Save ₹${book.originalPrice - book.price}
+                  </span>
+                </div>
+
+                <!-- Dual Action Buttons: Add to Cart & Buy Now -->
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    onclick="addToCart(${book.id}, false)"
+                    class="py-2.5 px-2.5 rounded-xl border-2 border-indigo-950 bg-white hover:bg-amber-200 text-indigo-950 font-extrabold text-xs transition-all active:translate-y-0.5 flex items-center justify-center gap-1.5"
+                  >
+                    <i class="fa-solid fa-cart-plus text-violet-700"></i>
+                    <span>${qtyInCart > 0 ? `In Cart (${qtyInCart})` : 'Add to Cart'}</span>
+                  </button>
+
+                  <button
+                    onclick="buyNow(${book.id})"
+                    class="py-2.5 px-2.5 rounded-xl border-2 border-indigo-950 bg-indigo-950 hover:bg-rose-600 text-amber-300 hover:text-white font-extrabold text-xs shadow-neo-sm transition-all active:translate-y-0.5 flex items-center justify-center gap-1.5"
+                  >
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Buy Now</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // ==================== FILTER & NAVIGATION HANDLERS ====================
+    function updateActivePillStyles() {
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const cat = btn.getAttribute('data-cat');
+        const isActive =
+          (state.specialFilter && cat === state.specialFilter) ||
+          (!state.specialFilter && cat === state.categoryFilter);
+
+        if (isActive) {
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-indigo-950', 'scale-[1.03]');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-950', 'scale-[1.03]');
+        }
+      });
+
+      // Highlight desktop Top Sells / Top Reading buttons if active
+      const topSellBtn = document.getElementById('navTopSellBtn');
+      const topReadBtn = document.getElementById('navTopReadingBtn');
+      if (topSellBtn && topReadBtn) {
+        topSellBtn.classList.toggle('ring-2', state.specialFilter === 'top-sell');
+        topSellBtn.classList.toggle('ring-indigo-950', state.specialFilter === 'top-sell');
+        topReadBtn.classList.toggle('ring-2', state.specialFilter === 'top-reading');
+        topReadBtn.classList.toggle('ring-indigo-950', state.specialFilter === 'top-reading');
+      }
+    }
+
+    function setCategoryFilter(category) {
+      state.categoryFilter = category;
+      state.specialFilter = null;
+      updateActivePillStyles();
+      renderBooks();
+    }
+
+    function setSpecialFilter(special) {
+      state.specialFilter = special;
+      state.categoryFilter = 'all';
+      updateActivePillStyles();
+      renderBooks();
+      document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      // Sync desktop & mobile search inputs
+      const desktopInput = document.getElementById('searchInput');
+      const mobileInput = document.getElementById('mobileSearchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      if (desktopInput && desktopInput.value !== val) desktopInput.value = val;
+      if (mobileInput && mobileInput.value !== val) mobileInput.value = val;
+      if (clearBtn) clearBtn.classList.toggle('hidden', val.trim() === '');
+
+      renderBooks();
+    }
+
+    function clearSearch() {
+      handleSearch('');
+    }
+
+    function handleSort(sortVal) {
+      state.sortBy = sortVal;
+      renderBooks();
+    }
+
+    function resetFilters() {
+      state.categoryFilter = 'all';
+      state.specialFilter = null;
+      state.searchQuery = '';
+      state.sortBy = 'featured';
+
+      document.getElementById('searchInput').value = '';
+      document.getElementById('mobileSearchInput').value = '';
+      document.getElementById('sortSelect').value = 'featured';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+
+      updateActivePillStyles();
+      renderBooks();
+    }
+
+    // ==================== CART & BUY NOW LOGIC ====================
+    function addToCart(bookId, silent = false) {
+      const book = BOOKS_DATA.find(b => b.id === bookId);
+      if (!book) return;
+
+      const existing = state.cart.find(item => item.bookId === bookId);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        state.cart.push({ bookId, quantity: 1 });
+      }
+
+      updateCartBadge();
+      renderBooks();
+      renderCheckoutModal();
+
+      if (!silent) {
+        showToast(`Added "${book.title}" (₹${book.price}) to your Cart!`);
+      }
+    }
+
+    /**
+     * Clicking "Buy Now" adds the book to the cart (if not already present, or increments if desired)
+     * and opens the separate Checkout Box modal immediately so user can review & buy multiple books.
+     */
+    function buyNow(bookId) {
+      const existing = state.cart.find(item => item.bookId === bookId);
+      if (!existing) {
+        state.cart.push({ bookId, quantity: 1 });
+      }
+      updateCartBadge();
+      renderBooks();
+      openCheckoutModal();
+    }
+
+    function updateCartQuantity(bookId, delta) {
+      const idx = state.cart.findIndex(item => item.bookId === bookId);
+      if (idx === -1) return;
+
+      state.cart[idx].quantity += delta;
+      if (state.cart[idx].quantity <= 0) {
+        state.cart.splice(idx, 1);
+      }
+
+      updateCartBadge();
+      renderBooks();
+      renderCheckoutModal();
+    }
+
+    function removeFromCart(bookId) {
+      state.cart = state.cart.filter(item => item.bookId !== bookId);
+      updateCartBadge();
+      renderBooks();
+      renderCheckoutModal();
+    }
+
+    function updateCartBadge() {
+      const totalQty = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('navCartCount').textContent = totalQty;
+    }
+
+    // ==================== SEPARATE CHECKOUT MODAL ("INBOX") ====================
+    function openCheckoutModal() {
+      // Ensure main checkout view is visible (reset success screen if previously completed)
+      document.getElementById('checkoutMainView').classList.remove('hidden');
+      document.getElementById('orderSuccessView').classList.add('hidden');
+
+      renderCheckoutModal();
+      const backdrop = document.getElementById('checkoutModalBackdrop');
+      backdrop.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCheckoutModal() {
+      const backdrop = document.getElementById('checkoutModalBackdrop');
+      backdrop.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderCheckoutModal() {
+      const container = document.getElementById('cartItemsContainer');
+      const emptyBox = document.getElementById('modalEmptyCart');
+      const modalBadge = document.getElementById('modalCartBadge');
+      const placeOrderBtn = document.getElementById('placeOrderBtn');
+
+      let totalItems = 0;
+      let originalSum = 0;
+      let finalSum = 0;
+
+      if (state.cart.length === 0) {
+        container.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        placeOrderBtn.disabled = true;
+        placeOrderBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        emptyBox.classList.add('hidden');
+        placeOrderBtn.disabled = false;
+        placeOrderBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+        container.innerHTML = state.cart
+          .map(item => {
+            const book = BOOKS_DATA.find(b => b.id === item.bookId);
+            if (!book) return '';
+
+            totalItems += item.quantity;
+            originalSum += book.originalPrice * item.quantity;
+            finalSum += book.price * item.quantity;
+
+            return `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border-2 border-indigo-950 bg-white shadow-neo-sm">
+                <div class="flex items-center gap-3 min-w-0">
+                  <!-- Book Cover Photo Thumbnail -->
+                  <div class="relative w-14 h-16 shrink-0 rounded-lg bg-gradient-to-br ${book.coverGradient} border-2 border-indigo-950 overflow-hidden shadow-xs">
+                    <img
+                      src="${book.coverPhoto}"
+                      alt="${book.title}"
+                      onerror="handleCoverImgError(this, ${book.id})"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-200 text-indigo-950">
+                      ${book.discountPercent}% OFF
+                    </span>
+                    <h4 class="font-display font-bold text-sm text-indigo-950 truncate mt-0.5">${book.title}</h4>
+                    <p class="text-xs text-indigo-950/65 truncate">${book.author} • ${book.ageLabel}</p>
+                    <div class="flex items-baseline gap-1.5 mt-0.5">
+                      <span class="font-extrabold text-sm text-indigo-950">₹${book.price * item.quantity}</span>
+                      <span class="text-[11px] text-indigo-950/45 line-through">₹${book.originalPrice * item.quantity}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quantity Stepper & Delete -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onclick="updateCartQuantity(${book.id}, -1)"
+                    class="w-7 h-7 rounded-lg border-2 border-indigo-950 bg-amber-200 hover:bg-amber-300 text-indigo-950 font-extrabold text-xs flex items-center justify-center"
+                    aria-label="Decrease quantity"
+                  >
+                    -
+                  </button>
+                  <span class="w-6 text-center font-extrabold text-sm text-indigo-950">${item.quantity}</span>
+                  <button
+                    type="button"
+                    onclick="updateCartQuantity(${book.id}, 1)"
+                    class="w-7 h-7 rounded-lg border-2 border-indigo-950 bg-teal-300 hover:bg-teal-400 text-indigo-950 font-extrabold text-xs flex items-center justify-center"
+                    aria-label="Increase quantity"
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    onclick="removeFromCart(${book.id})"
+                    class="ml-1 w-7 h-7 rounded-lg text-rose-600 hover:bg-rose-100 flex items-center justify-center text-xs"
+                    title="Remove book"
+                  >
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const totalSavings = originalSum - finalSum;
+
+      modalBadge.textContent = `${totalItems} ${totalItems === 1 ? 'book' : 'books'}`;
+      document.getElementById('billOriginalTotal').textContent = `₹${originalSum}`;
+      document.getElementById('billDiscountSavings').textContent = `- ₹${totalSavings}`;
+      document.getElementById('billFinalTotal').textContent = `₹${finalSum}`;
+      document.getElementById('btnPayAmount').textContent = `₹${finalSum}`;
+
+      renderQuickAddSuggestions();
+    }
+
+    function renderQuickAddSuggestions() {
+      const quickContainer = document.getElementById('quickAddRecommendations');
+      const inCartIds = new Set(state.cart.map(c => c.bookId));
+
+      // Suggest 2 books not currently in cart priced under ₹350
+      const suggestions = BOOKS_DATA.filter(b => !inCartIds.has(b.id) && b.price <= 350).slice(0, 2);
+
+      if (suggestions.length === 0) {
+        quickContainer.innerHTML = `<p class="text-xs text-emerald-700 font-bold col-span-2">Awesome! You've added our top budget picks.</p>`;
+        return;
+      }
+
+      quickContainer.innerHTML = suggestions
+        .map(
+          b => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-indigo-950/30 bg-white">
+            <div class="flex items-center gap-2 min-w-0">
+              <img
+                src="${b.coverPhoto}"
+                alt="${b.title}"
+                onerror="handleCoverImgError(this, ${b.id})"
+                class="w-9 h-11 rounded-md object-cover border border-indigo-950 shrink-0"
+              />
+              <div class="min-w-0">
+                <p class="font-bold text-xs text-indigo-950 truncate">${b.title}</p>
+                <p class="text-[11px] font-extrabold text-emerald-700">₹${b.price} <span class="text-indigo-950/50 font-normal">(${b.discountPercent}% OFF)</span></p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="addToCart(${b.id}, true)"
+              class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-400 text-indigo-950 font-extrabold text-[11px] border border-indigo-950"
+            >
+              + Add
+            </button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (state.cart.length === 0) return;
+
+      const name = document.getElementById('custName').value.trim();
+      const email = document.getElementById('custEmail').value.trim();
+      const payMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+      let totalBooks = 0;
+      let originalSum = 0;
+      let finalSum = 0;
+
+      state.cart.forEach(item => {
+        const b = BOOKS_DATA.find(book => book.id === item.bookId);
+        if (b) {
+          totalBooks += item.quantity;
+          originalSum += b.originalPrice * item.quantity;
+          finalSum += b.price * item.quantity;
+        }
+      });
+
+      // Populate Order Confirmation View
+      document.getElementById('orderIdNum').textContent = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('confirmCustomerName').textContent = name;
+      document.getElementById('confirmCustomerEmail').textContent = email;
+      document.getElementById('confirmBookCount').textContent = `${totalBooks} ${totalBooks === 1 ? 'Book' : 'Books'}`;
+      document.getElementById('confirmTotalSaved').textContent = `₹${originalSum - finalSum}`;
+      document.getElementById('confirmPayMethod').textContent = payMethod;
+      document.getElementById('confirmTotalPaid').textContent = `₹${finalSum}`;
+
+      // Switch views inside modal
+      document.getElementById('checkoutMainView').classList.add('hidden');
+      document.getElementById('orderSuccessView').classList.remove('hidden');
+
+      // Clear cart after successful order
+      state.cart = [];
+      updateCartBadge();
+      renderBooks();
+    }
+
+    function finishAndContinueShopping() {
+      document.getElementById('checkoutForm').reset();
+      closeCheckoutModal();
+    }
+
+    // ==================== TOAST NOTIFICATION ====================
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className =
+        'animate-toast pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-indigo-950 text-white border-2 border-amber-400 shadow-neo text-xs sm:text-sm font-bold max-w-sm';
+      toast.innerHTML = `
+        <span class="w-6 h-6 rounded-full bg-emerald-400 text-indigo-950 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-check text-xs"></i>
+        </span>
+        <span class="flex-1">${message}</span>
+        <button onclick="openCheckoutModal()" class="text-amber-300 underline text-xs font-extrabold shrink-0">
+          Checkout
+        </button>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    // Close modal on Escape key or clicking outside backdrop
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeCheckoutModal();
+      }
+    });
+
+    document.getElementById('checkoutModalBackdrop').addEventListener('click', e => {
+      if (e.target === e.currentTarget) {
+        closeCheckoutModal();
+      }
+    });
+
+    // ==================== INITIALIZE PAGE ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCartBadge();
+      updateActivePillStyles();
+      renderBooks();
+    });
+  </script>
+</body>
+</html>
